@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elena Valdiserri | Interactive CV</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Brilliant Blues -->
+    <!-- Application Structure Plan: I designed the application as a single-page, vertical-scrolling experience with thematic sections (Profile, Skills, Projects, Experience) to guide the user through a clear career narrative. A fixed navigation bar provides quick access to each section. The interactive centerpiece is the experience timeline, which reveals details on demand to keep the layout clean. This architecture was chosen to transform a static CV into an exploratory experience, enhancing engagement and readability. -->
+    <!-- Visualization & Content Choices: 
+        - Profile: Goal=Inform -> Viz=Text block and "key numbers" -> Interaction=None -> Justification=Provide immediate impact and quantifiable data. Method=HTML/CSS.
+        - Skills: Goal=Show Change/Organize -> Viz=Animated Wave Chart (Line Chart) -> Interaction=Live data fluctuation with hover tooltips -> Justification=Creates a dynamic, compelling visual that suggests a constant, evolving engagement with these skills. The "Growth & Retention AI Innovation" category has been split into two distinct categories as requested. Library=Chart.js (Canvas) with JavaScript animation.
+        - Projects: Goal=Organize -> Viz=Card layout -> Interaction=Hover effect -> Justification=Presents projects in a structured, distinct format. Method=HTML/CSS.
+        - Experience: Goal=Show change -> Viz=Interactive vertical timeline -> Interaction=Click to expand details -> Justification=Organizes the chronology cleanly, encouraging exploration. Method=HTML/CSS/JS.
+        CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8F8F8;
+            color: #333;
+        }
+        .timeline-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out, margin-top 0.5s ease-in-out, opacity 0.5s ease-in-out;
+            opacity: 0;
+            margin-top: 0;
+        }
+        .timeline-item.open .timeline-content {
+            max-height: 500px;
+            opacity: 1;
+            margin-top: 1rem;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .nav-link.active {
+            color: #007BFF;
+            font-weight: 600;
+        }
+        .hero-background {
+            background-image: url('Copy of ActiveCampaign 2025 template - Google Slides 2025-09-04 at 6.33.33 p.m..jpg');
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            color: #fff;
+        }
+        .hero-background::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom, rgba(0, 76, 153, 0.8), transparent);
+            backdrop-filter: blur(8px);
+        }
+        .hero-content {
+            position: relative;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-[#F8F8F8]/80 backdrop-blur-lg fixed top-0 left-0 right-0 z-50 border-b border-gray-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex-shrink-0">
+                    <a href="#home" class="text-xl font-bold text-[#333]">Elena Valdiserri</a>
+                </div>
+                <nav id="nav-menu" class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#profile" class="nav-link px-3 py-2 text-sm font-medium text-gray-600 hover:text-[#007BFF]">Profile</a>
+                        <a href="#skills" class="nav-link px-3 py-2 text-sm font-medium text-gray-600 hover:text-[#007BFF]">Skills</a>
+                        <a href="#projects" class="nav-link px-3 py-2 text-sm font-medium text-gray-600 hover:text-[#007BFF]">Projects</a>
+                        <a href="#experience" class="nav-link px-3 py-2 text-sm font-medium text-gray-600 hover:text-[#007BFF]">Experience</a>
+                    </div>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="pt-16">
+        <section id="home" class="min-h-[calc(100vh-4rem)] flex items-center hero-background">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center hero-content">
+                <h1 class="text-4xl md:text-6xl font-bold tracking-tight">ELENA VALDISERRI</h1>
+                <p class="mt-4 text-xl md:text-2xl" style="color: white;">Onboarding & Customer Success Specialist</p>
+                <p class="mt-6 max-w-3xl mx-auto text-lg" style="color: white;">
+                    SaaS specialist with a focus on AI, complex migrations, and growth strategies for the EMEA market.
+                </p>
+                <div class="mt-8 flex justify-center items-center space-x-6 text-sm" style="color: #004C99;">
+                    <span style="color: white;">📍 Dublin, Ireland</span>
+                    <span style="color: white;">✉️ <a href="mailto:evaldiserri@activecampaign.com" class="hover:text-gray-200">evaldiserri@activecampaign.com</a></span>
+                    <span style="color: white;">🔗 <a href="https://linkedin.com/in/elena-valdiserri" target="_blank" class="hover:text-gray-200">LinkedIn</a></span>
+                </div>
+            </div>
+        </section>
+
+        <section id="profile" class="py-20 bg-white">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl font-bold text-center text-[#333] mb-4">Professional Summary</h2>
+                <p class="text-center text-gray-600 mb-12">A strategic approach that combines technical skills and a deep understanding of customer needs to drive adoption and success in the SaaS world.</p>
+                <p class="text-justify leading-relaxed text-gray-700">
+                    Customer Success and Onboarding Specialist with 10+ years of experience in SaaS, account management, and client relations across EMEA. Proven track record in customer migrations, driving product adoption, and leading onboarding projects for mid-market clients. Strong focus on AI innovation, having contributed to ActiveCampaign’s AI transition initiatives through early adoption, testing, and advocacy. Skilled in technical implementations, strategic growth planning, and building long-lasting client relationships. Multilingual (English & Italian) with strong communication, analytical, and problem-solving skills.
+                </p>
+            </div>
+        </section>
+
+        <section id="skills" class="py-20">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl font-bold text-center text-[#333] mb-4">Key Skills</h2>
+                <p class="text-center text-gray-600 mb-12 max-w-3xl mx-auto">My expertise balances strategic customer management, technical implementation, and innovation, providing comprehensive support throughout the entire customer lifecycle.</p>
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div class="chart-container">
+                        <canvas id="skillsChart"></canvas>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="p-4 bg-white rounded-lg shadow-sm">
+                            <h3 class="font-semibold text-lg text-[#004C99]">Onboarding & Account Management</h3>
+                            <p class="text-sm text-gray-600 mt-1">Strategic relationship management, personalized success plans, and churn reduction.</p>
+                        </div>
+                        <div class="p-4 bg-white rounded-lg shadow-sm">
+                            <h3 class="font-semibold text-lg text-[#004C99]">Migration & Implementation</h3>
+                            <p class="text-sm text-gray-600 mt-1">Management of complex migrations, automation setups, and integrations.</p>
+                        </div>
+                        <div class="p-4 bg-white rounded-lg shadow-sm">
+                            <h3 class="font-semibold text-lg text-[#004C99]">Growth & Retention</h3>
+                            <p class="text-sm text-gray-600 mt-1">Strategies to maximize customer lifetime value and ensure data-driven growth.</p>
+                        </div>
+                        <div class="p-4 bg-white rounded-lg shadow-sm">
+                            <h3 class="font-semibold text-lg text-[#004C99]">AI Innovation</h3>
+                            <p class="text-sm text-gray-600 mt-1">Active contributor to AI transition, testing and advocating for AI-powered features.</p>
+                        </div>
+                        <div class="p-4 bg-white rounded-lg shadow-sm">
+                            <h3 class="font-semibold text-lg text-[#004C99]">Workshop & Webinar Delivery</h3>
+                            <p class="text-sm text-gray-600 mt-1">Delivering tailored strategy sessions and workshops to drive product adoption and engagement.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="projects" class="py-20 bg-white">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl font-bold text-center text-[#333] mb-12">Selected Projects & Contributions</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="bg-gray-50 p-6 rounded-lg shadow-sm hover:shadow-xl transition-shadow">
+                        <h3 class="font-semibold text-lg text-[#004C99]">Activelearning Webinars</h3>
+                        <p class="mt-2 text-gray-600">Created and hosted Onboarding webinars for the italian market since 2024.</p>
+                    </div>
+                    <div class="bg-gray-50 p-6 rounded-lg shadow-sm hover:shadow-xl transition-shadow">
+                        <h3 class="font-semibold text-lg text-[#004C99]">AI Advocacy Squad (ActiveCampaign)</h3>
+                        <p class="mt-2 text-gray-600">Early tester and feedback provider for AI-driven tools (Gemini, ACE Assistant, Zapier AI).</p>
+                    </div>
+                     <div class="bg-gray-50 p-6 rounded-lg shadow-sm hover:shadow-xl transition-shadow">
+                        <h3 class="font-semibold text-lg text-[#004C99]">Customer Migrations</h3>
+                        <p class="mt-2 text-gray-600">Led onboarding migrations from HubSpot, Pardot, Eloqua, and Keap; managed the Implementation EMEA queue to ensure delivery and prioritization.</p>
+                    </div>
+                     <div class="bg-gray-50 p-6 rounded-lg shadow-sm hover:shadow-xl transition-shadow">
+                        <h3 class="font-semibold text-lg text-[#004C99]">ClickSend Partnership</h3>
+                        <p class="mt-2 text-gray-600">Designed and implemented custom automation flows, resolving integration challenges and improving SMS/email adoption for key accounts.</p>
+                    </div>
+                    <div class="bg-gray-50 p-6 rounded-lg shadow-sm hover:shadow-xl transition-shadow">
+                        <h3 class="font-semibold text-lg text-[#004C99]">Quality Assurance Contributions</h3>
+                        <p class="mt-2 text-gray-600">Contributed to QA and product development by identifying bugs prior to launch.</p>
+                    </div>
+                    <div class="bg-gray-50 p-6 rounded-lg shadow-sm hover:shadow-xl transition-shadow">
+                        <h3 class="font-semibold text-lg text-[#004C99]">Pacesetter Program</h3>
+                        <p class="mt-2 text-gray-600">Participated in leadership and communication workshops with executives.</p>
+                    </div>
+                     <div class="bg-gray-50 p-6 rounded-lg shadow-sm hover:shadow-xl transition-shadow">
+                        <h3 class="font-semibold text-lg text-[#004C99]">Study Hall Host (Milan, Italy)</h3>
+                        <p class="mt-2 text-gray-600">Organized and hosted a two-day "Study Hall" event, guiding participants through key learning topics and facilitating an interactive, supportive environment.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="experience" class="py-20">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl font-bold text-center text-[#333] mb-12">Professional Experience</h2>
+                <div class="space-y-6">
+                    <div class="timeline-item bg-white p-6 rounded-lg shadow-sm cursor-pointer">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h3 class="font-semibold text-lg text-[#333]">Onboarding & Implementation Specialist (Italian & EMEA Market)</h3>
+                                <p class="text-sm text-gray-500">ActiveCampaign – Dublin, Ireland | Aug 2023 – Present</p>
+                            </div>
+                            <div class="text-2xl text-[#004C99] font-light">+</div>
+                        </div>
+                        <div class="timeline-content">
+                            <ul class="list-disc list-inside text-gray-600 space-y-2">
+                                <li>Lead onboarding projects for customers in Italy and EMEA, delivering personalized success plans and tailored technical implementations.</li>
+                                <li>Managed customer migrations from other platforms, ensuring smooth data transition, deliverability readiness, and compliance with GDPR.</li>
+                                <li>Supported adoption of advanced features suchs as automations, integrations, and email warm-up plans.</li>
+                                <li>Advised clients on strategies to reduce churn risk, maximize customer lifetime value, and ensure data-driven growth.</li>
+                                <li>Partnered closely with Product, Sales, and Support to escalate and resolve issues while advocating for customer needs.</li>
+                                <li>Contributed to ActiveCampaign’s AI transition as part of the AI Advocacy Squad, testing and providing feedback on AI-powered features (Gemini, ACE Assistant, Zapier AI) to accelerate adoption.</li>
+                                <li>Active contributor to company initiatives including Pacesetter Leadership Development and product testing.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="timeline-item bg-white p-6 rounded-lg shadow-sm cursor-pointer">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h3 class="font-semibold text-lg text-[#333]">Customer Enablement Specialist</h3>
+                                <p class="text-sm text-gray-500">ActiveCampaign – Dublin, Ireland | Jun 2021 – Jul 2023</p>
+                            </div>
+                            <div class="text-2xl text-[#004C99] font-light">+</div>
+                        </div>
+                        <div class="timeline-content">
+                             <ul class="list-disc list-inside text-gray-600 space-y-2">
+                                <li>Conducted 1:1 product workshops to drive adoption and engagement across multiple platform features.</li>
+                                <li>Guided customers through technical setups (automations, 3rd party integrations, data migration).</li>
+                                <li>Delivered webinars, case studies, and tailored strategy sessions for diverse industries.</li>
+                                <li>Partnered cross-functionally to ensure customer goals were met, proactively identifying upsell opportunities.</li>
+                                <li>Recognized for creative solutions to improve customer experience and process efficiency.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="timeline-item bg-white p-6 rounded-lg shadow-sm cursor-pointer">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h3 class="font-semibold text-lg text-[#333]">Airbnb – Airbnb for Work</h3>
+                                <p class="text-sm text-gray-500">Dublin, Ireland | 2018 – 2020</p>
+                            </div>
+                           <div class="text-2xl text-[#004C99] font-light">+</div>
+                        </div>
+                        <div class="timeline-content">
+                             <p class="text-gray-600 italic">(Account Executive → Sr. Account Executive → EMEA Team Lead. Full details available upon request.)</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item bg-white p-6 rounded-lg shadow-sm cursor-pointer">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h3 class="font-semibold text-lg text-[#333]">Earlier Roles</h3>
+                                <p class="text-sm text-gray-500">2008 – 2014</p>
+                            </div>
+                           <div class="text-2xl text-[#004C99] font-light">+</div>
+                        </div>
+                        <div class="timeline-content">
+                            <ul class="list-disc list-inside text-gray-600 space-y-2">
+                                <li>**Hotel Line Account Manager** – Bulgari, Dublin (2014)</li>
+                                <li>**Case Manager** – GM Europe Account – HP, Madrid (2012–2014)</li>
+                                <li>**Credit Controller** – Barclays, Dublin (2008–2012)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <footer class="bg-white border-t border-gray-200">
+        <div class="max-w-6xl mx-auto py-6 px-4 sm:px-6 lg:px-8 text-center text-sm text-gray-500">
+            <p>&copy; 2025 Elena Valdiserri. Interactive CV.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            timelineItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    item.classList.toggle('open');
+                });
+            });
+
+            const skillsCtx = document.getElementById('skillsChart').getContext('2d');
+            let dataPoints = {
+                'Onboarding & Account management': 80,
+                'Migration & Implementation': 75,
+                'Growth & Retention': 90,
+                'AI Innovation': 85,
+                'Workshop and Webinar Delivery': 85
+            };
+
+            const skillsChart = new Chart(skillsCtx, {
+                type: 'line',
+                data: {
+                    labels: Object.keys(dataPoints),
+                    datasets: [{
+                        label: 'Competence Fluctuation',
+                        data: Object.values(dataPoints),
+                        fill: true,
+                        backgroundColor: 'rgba(0, 123, 255, 0.2)',
+                        borderColor: '#007BFF',
+                        tension: 0.4,
+                        pointBackgroundColor: '#004C99',
+                        pointBorderColor: '#fff',
+                        pointRadius: 6,
+                        pointHoverRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            min: 50,
+                            max: 100,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            ticks: {
+                                color: '#4A4A4A'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: '#4A4A4A',
+                                callback: function(value, index, values) {
+                                    const label = this.getLabelForValue(value);
+                                    if (label.length > 16) {
+                                        return label.split(' ');
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                title: function(tooltipItems) {
+                                    const item = tooltipItems[0];
+                                    let label = item.chart.data.labels[item.dataIndex];
+                                    if (Array.isArray(label)) {
+                                      return label.join(' ');
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Fluctuation animation
+            setInterval(() => {
+                const newValues = Object.values(dataPoints).map(val => {
+                    const change = (Math.random() - 0.5) * 10;
+                    let newValue = val + change;
+                    if (newValue < 50) newValue = 50;
+                    if (newValue > 100) newValue = 100;
+                    return newValue;
+                });
+                skillsChart.data.datasets[0].data = newValues;
+                skillsChart.update();
+            }, 1000);
+
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('main section');
+
+            const observerOptions = {
+                root: null,
+                rootMargin: '-50% 0px -50% 0px',
+                threshold: 0
+            };
+
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('id');
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${id}`) {
+                    link.classList.add('active');
+                }
+            });
+        }
+    });
+}, observerOptions);
+
+sections.forEach(section => observer.observe(section));
+
+document.querySelectorAll('#nav-menu a, header a').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        const href = this.getAttribute('href');
+        if (href.startsWith('#')) {
+            e.preventDefault();
+            const targetElement = document.querySelector(href);
+            if(targetElement) {
+                const headerOffset = document.querySelector('header').offsetHeight;
+                const elementPosition = targetElement.getBoundingClientRect().top;
+                const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+                
+                window.scrollTo({
+                    top: offsetPosition,
+                    behavior: "smooth"
+                });
+            }
+        }
+    });
+});
+        });
+    </script>
+</body>
+</html>
